@@ -57,11 +57,6 @@ Toda a persistência ocorre localmente no navegador, protegida por criptografia 
 
 ---
 
-## Como Publicar no GitHub Pages
-
-1. Crie um repositório público no GitHub (ex.: `northstar`).
-2. Extraia todos os arquivos deste pacote e envie para a raiz do repositório (`index.html`, `manifest.json`, `sw.js`, `README.md`, `.gitignore`, `.nojekyll` e a pasta `icons/`).
-3. Acesse **Settings → Pages**, selecione a branch **`main`** e a pasta **`/ (root)`** e clique em **Save**.
 
 ### Instalação no Celular (PWA)
 
