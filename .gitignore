@@ -1,0 +1,21 @@
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs e Backups locais (nunca subir backups do Cofre!)
+*.log
+*.bak
+*backup*.json
+*vault*.json
+.env
+.env.local
+
+# Dependências opcionais
+node_modules/

@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NorthStar" />
+  <meta name="description" content="NorthStar — Comfort Gold Edition: Sistema Operacional Pessoal Offline-First com Cofre AES-256-GCM." />
+  <title>NorthStar — Comfort Gold Edition</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0B1120;
+      --bg-surface: #111827;
+      --bg-card: #161F33;
+      --bg-elevated: #1E293B;
+      --border: rgba(212, 175, 55, 0.16);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --gold: #D4AF37;
+      --gold-soft: #E6C768;
+      --gold-dim: rgba(212, 175, 55, 0.12);
+      --sapphire: #3B82F6;
+      --sapphire-dim: rgba(59, 130, 246, 0.15);
+      --emerald: #10B981;
+      --rose: #F43F5E;
+      --amber: #F59E0B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .privacy-blur .sensitive { filter: blur(8px); user-select: none; transition: filter 0.2s ease; }
+
+    /* Buttons & Inputs */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+      transition: all 0.2s ease;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #E2C15A 0%, #B88E24 100%);
+      color: #0B1120;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold-soft); }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #FDA4AF;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0D1526;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+    /* Vault Gate */
+    #vault-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(212, 175, 55, 0.10), transparent 45%),
+                  var(--bg-base);
+    }
+    .vault-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .vault-logo { margin: 0 auto 18px; width: 84px; height: 84px; }
+    .vault-title { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+    .vault-sub { color: var(--text-muted); font-size: 0.88rem; margin: 6px 0 22px; }
+    .vault-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--gold-soft);
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .vault-form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+    .vault-error { color: #FDA4AF; font-size: 0.82rem; min-height: 18px; text-align: center; }
+    .lang-pills {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 18px;
+    }
+    .lang-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+    .lang-pill.active {
+      background: var(--gold-dim);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    /* App Shell */
+    #app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+    }
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+    .brand-text h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-text span { font-size: 0.72rem; color: var(--gold-soft); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-main); }
+    .nav-item.active {
+      background: var(--gold-dim);
+      color: var(--gold-soft);
+      border: 1px solid var(--border);
+    }
+
+    .sidebar-actions {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 28px 32px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .mobile-logo { display: none; width: 34px; height: 34px; }
+    .page-title { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Cards & Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-width: 0;
+    }
+    .card-gold { border-color: var(--border); }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 0.96rem; font-weight: 600; color: var(--text-main); }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; color: var(--gold-soft); }
+
+    /* Lists & Forms */
+    .inline-form { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .inline-form input { flex: 1; min-width: 150px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+    }
+    .item-row.done span { text-decoration: line-through; color: var(--text-dim); }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--sapphire-dim);
+      color: #93C5FD;
+    }
+    .tag-gold { background: var(--gold-dim); color: var(--gold-soft); }
+    .tag-green { background: rgba(16, 185, 129, 0.14); color: #6EE7B7; }
+    .tag-rose { background: rgba(244, 63, 94, 0.14); color: #FDA4AF; }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sapphire), var(--gold));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Prompts */
+    .prompt-body {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background: #0B1222;
+      border: 1px solid var(--border-subtle);
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      margin: 10px 0 12px;
+      white-space: pre-wrap;
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: auto;
+      padding-top: 28px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    .app-footer a {
+      color: var(--gold-soft);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .app-footer a:hover { text-decoration: underline; }
+
+    /* Mobile Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+      justify-content: space-around;
+    }
+    .mobile-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      padding: 5px 6px;
+      border-radius: 8px;
+    }
+    .mobile-nav button.active { color: var(--gold-soft); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--gold);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .mobile-logo { display: block; }
+      .mobile-nav { display: flex; }
+      .main-wrap { padding: 16px 14px 86px; }
+      .page-title { font-size: 1.2rem; }
+      #toast { bottom: 78px; right: 14px; left: 14px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG Symbol for Official Architectural N Logo -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="ns-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F3DC92" />
+        <stop offset="50%" stop-color="#D4AF37" />
+        <stop offset="100%" stop-color="#9A731A" />
+      </linearGradient>
+      <linearGradient id="ns-sapphire" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.95" />
+        <stop offset="55%" stop-color="#2563EB" stop-opacity="0.88" />
+        <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.95" />
+      </linearGradient>
+      <symbol id="northstar-logo" viewBox="0 0 120 120">
+        <rect x="4" y="4" width="112" height="112" rx="28" fill="#131C2E" stroke="rgba(212,175,55,0.28)" stroke-width="1.5" />
+        <rect x="24" y="24" width="16" height="72" rx="3" fill="url(#ns-gold)" />
+        <rect x="80" y="24" width="16" height="72" rx="3" fill="url(#ns-gold)" />
+        <polygon points="24,24 41,24 96,96 79,96" fill="url(#ns-sapphire)" />
+        <polygon points="30,27 36,27 90,93 84,93" fill="url(#ns-gold)" />
+        <circle cx="95" cy="25" r="4" fill="#FFF7D6" opacity="0.95" />
+        <path d="M95 14 L96.4 23.6 L106 25 L96.4 26.4 L95 36 L93.6 26.4 L84 25 L93.6 23.6 Z" fill="#FFF7D6" opacity="0.85" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- VAULT SCREEN -->
+  <section id="vault-screen">
+    <div class="vault-card">
+      <svg class="vault-logo" aria-label="NorthStar Logo"><use href="#northstar-logo" /></svg>
+      <div class="vault-badge">🔐 AES-256-GCM · Offline-First</div>
+      <h1 class="vault-title">NorthStar</h1>
+      <p class="vault-sub" id="vault-subtitle">Comfort Gold Edition — Cofre Pessoal Criptografado</p>
+      <form class="vault-form" id="vault-form">
+        <label for="vault-pass" id="vault-pass-label" style="font-size:0.82rem;color:var(--text-muted);">Senha Mestra</label>
+        <input id="vault-pass" type="password" autocomplete="current-password" placeholder="••••••••••••" required minlength="4" />
+        <button type="submit" class="btn btn-gold" id="vault-submit-btn">Desbloquear Cofre</button>
+        <div class="vault-error" id="vault-error"></div>
+      </form>
+      <div class="lang-pills" id="vault-langs"></div>
+    </div>
+    <footer class="app-footer" style="margin-top:24px;">
+      <span data-i18n="devBy">Desenvolvido por:</span>
+      <a href="https://www.linkedin.com/in/luana-morais-almeida/" target="_blank" rel="noopener noreferrer">Luana · LinkedIn ↗</a>
+    </footer>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="hidden">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <svg width="38" height="38" aria-label="NorthStar"><use href="#northstar-logo" /></svg>
+        <div class="brand-text">
+          <h1>NorthStar</h1>
+          <span>Comfort Gold v4.0</span>
+        </div>
+      </div>
+      <nav class="nav-list" id="desktop-nav"></nav>
+      <div class="sidebar-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-privacy-side">👁️ <span data-i18n="privacy">Privacidade</span></button>
+        <button class="btn btn-ghost btn-sm" id="btn-backup-side">💾 <span data-i18n="backupIcon">Backup & Ícone</span></button>
+        <button class="btn btn-danger btn-sm" id="btn-lock-side">🔒 <span data-i18n="lock">Trancar Cofre</span></button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <svg class="mobile-logo" aria-label="NorthStar"><use href="#northstar-logo" /></svg>
+          <h2 class="page-title" id="active-page-title">QG Diário</h2>
+        </div>
+        <div class="topbar-right">
+          <div class="lang-pills" id="top-langs" style="margin:0;"></div>
+          <button class="btn btn-ghost btn-sm" id="btn-privacy-top" title="Privacidade">👁️</button>
+          <button class="btn btn-ghost btn-sm" id="btn-backup-top" title="Backup">💾</button>
+          <button class="btn btn-danger btn-sm" id="btn-lock-top" title="Trancar">🔒</button>
+        </div>
+      </header>
+
+      <main id="view-container"></main>
+
+      <footer class="app-footer">
+        <span data-i18n="devBy">Desenvolvido por:</span>
+        <a href="https://www.linkedin.com/in/luana-morais-almeida/" target="_blank" rel="noopener noreferrer">Luana · LinkedIn ↗</a>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" id="mobile-nav"></nav>
+
+  <!-- BACKUP & ICON MODAL -->
+  <div id="backup-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="card-head">
+        <h3 class="card-title" data-i18n="backupIcon">Backup & Ícone</h3>
+        <button class="btn btn-ghost btn-sm" id="close-backup-modal">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;padding:12px;background:#0D1526;border-radius:12px;">
+        <svg width="56" height="56"><use href="#northstar-logo" /></svg>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:0.92rem;">NorthStar PWA Icon</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);" data-i18n="iconDesc">PNG 512×512 pronto para tela inicial e GitHub.</div>
+        </div>
+        <button class="btn btn-gold btn-sm" id="btn-download-icon">PNG</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-ghost" id="btn-export-vault">⬇️ <span data-i18n="exportVault">Exportar Cofre Criptografado (.json)</span></button>
+        <label class="btn btn-ghost" style="cursor:pointer;">
+          ⬆️ <span data-i18n="importVault">Importar Backup (.json)</span>
+          <input type="file" id="input-import-vault" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'northstar_gold_vault_v4';
+      const LANG_KEY = 'northstar_gold_lang';
+
+      const I18N = {
+        pt: {
+          vaultSub: 'Comfort Gold Edition — Cofre Pessoal Criptografado',
+          vaultCreate: 'Criar Cofre Criptografado',
+          vaultUnlock: 'Desbloquear Cofre',
+          passLabel: 'Senha Mestra (mín. 4 caracteres)',
+          wrongPass: 'Senha incorreta. Tente novamente.',
+          privacy: 'Privacidade',
+          backupIcon: 'Backup & Ícone',
+          lock: 'Trancar Cofre',
+          devBy: 'Desenvolvido por:',
+          iconDesc: 'PNG 512×512 pronto para tela inicial e GitHub.',
+          exportVault: 'Exportar Cofre Criptografado (.json)',
+          importVault: 'Importar Backup (.json)',
+          tabs: { hq: 'QG Diário', projects: 'Projetos', radar: 'Radar', finance: 'Finanças', goals: 'Alvos', prompts: 'Prompts' },
+          add: 'Adicionar',
+          copy: 'Copiar',
+          copied: 'Copiado!',
+          saved: 'Cofre salvo com criptografia.',
+          todayFocus: 'Prioridades de Hoje',
+          focusPlaceholder: 'Nova prioridade do dia...',
+          notesTitle: 'Notas Rápidas de Execução',
+          notesPlaceholder: 'Registre decisões, bloqueios ou ideias rápidas...',
+          colTodo: 'Backlog',
+          colDoing: 'Em Andamento',
+          colDone: 'Concluído',
+          projPlaceholder: 'Nome do projeto...',
+          radarCity: 'Cidade / Região (ex: Pouso Alegre, MG)',
+          radarSearch: 'Abrir no Google Maps ↗',
+          income: 'Entradas',
+          expense: 'Saídas',
+          balance: 'Saldo Líquido',
+          savingsRate: 'Taxa de Poupança',
+          finDesc: 'Descrição',
+          finVal: 'Valor',
+          goalName: 'Novo alvo privado...',
+          goalTarget: 'Meta',
+          goalCurrent: 'Atual'
+        },
+        en: {
+          vaultSub: 'Comfort Gold Edition — Encrypted Personal Vault',
+          vaultCreate: 'Create Encrypted Vault',
+          vaultUnlock: 'Unlock Vault',
+          passLabel: 'Master Password (min. 4 chars)',
+          wrongPass: 'Incorrect password. Please try again.',
+          privacy: 'Privacy',
+          backupIcon: 'Backup & Icon',
+          lock: 'Lock Vault',
+          devBy: 'Developed by:',
+          iconDesc: '512×512 PNG ready for Home Screen & GitHub.',
+          exportVault: 'Export Encrypted Vault (.json)',
+          importVault: 'Import Backup (.json)',
+          tabs: { hq: 'Daily HQ', projects: 'Projects', radar: 'Radar', finance: 'Finance', goals: 'Goals', prompts: 'Prompts' },
+          add: 'Add',
+          copy: 'Copy',
+          copied: 'Copied!',
+          saved: 'Vault encrypted & saved.',
+          todayFocus: 'Today Priorities',
+          focusPlaceholder: 'New daily priority...',
+          notesTitle: 'Quick Execution Notes',
+          notesPlaceholder: 'Capture decisions, blockers, or quick insights...',
+          colTodo: 'Backlog',
+          colDoing: 'In Progress',
+          colDone: 'Done',
+          projPlaceholder: 'Project name...',
+          radarCity: 'City / Region (e.g. Austin, TX)',
+          radarSearch: 'Open in Google Maps ↗',
+          income: 'Income',
+          expense: 'Expenses',
+          balance: 'Net Balance',
+          savingsRate: 'Savings Rate',
+          finDesc: 'Description',
+          finVal: 'Amount',
+          goalName: 'New private target...',
+          goalTarget: 'Target',
+          goalCurrent: 'Current'
+        },
+        es: {
+          vaultSub: 'Comfort Gold Edition — Bóveda Personal Cifrada',
+          vaultCreate: 'Crear Bóveda Cifrada',
+          vaultUnlock: 'Desbloquear Bóveda',
+          passLabel: 'Contraseña Maestra (mín. 4 caracteres)',
+          wrongPass: 'Contraseña incorrecta. Inténtalo de nuevo.',
+          privacy: 'Privacidad',
+          backupIcon: 'Respaldo e Ícono',
+          lock: 'Bloquear',
+          devBy: 'Desarrollado por:',
+          iconDesc: 'PNG 512×512 listo para pantalla de inicio y GitHub.',
+          exportVault: 'Exportar Bóveda Cifrada (.json)',
+          importVault: 'Importar Respaldo (.json)',
+          tabs: { hq: 'Cuartel', projects: 'Proyectos', radar: 'Radar', finance: 'Finanzas', goals: 'Metas', prompts: 'Prompts' },
+          add: 'Agregar',
+          copy: 'Copiar',
+          copied: '¡Copiado!',
+          saved: 'Bóveda cifrada y guardada.',
+          todayFocus: 'Prioridades de Hoy',
+          focusPlaceholder: 'Nueva prioridad del día...',
+          notesTitle: 'Notas Rápidas de Ejecución',
+          notesPlaceholder: 'Anota decisiones, bloqueos o ideas...',
+          colTodo: 'Pendiente',
+          colDoing: 'En Curso',
+          colDone: 'Completado',
+          projPlaceholder: 'Nombre del proyecto...',
+          radarCity: 'Ciudad / Región (ej: Madrid)',
+          radarSearch: 'Abrir en Google Maps ↗',
+          income: 'Ingresos',
+          expense: 'Gastos',
+          balance: 'Saldo Neto',
+          savingsRate: 'Tasa de Ahorro',
+          finDesc: 'Descripción',
+          finVal: 'Monto',
+          goalName: 'Nueva meta privada...',
+          goalTarget: 'Meta',
+          goalCurrent: 'Actual'
+        },
+        de: {
+          vaultSub: 'Comfort Gold Edition — Verschlüsselter Tresor',
+          vaultCreate: 'Tresor Erstellen',
+          vaultUnlock: 'Tresor Entsperren',
+          passLabel: 'Master-Passwort (mind. 4 Zeichen)',
+          wrongPass: 'Falsches Passwort. Bitte erneut versuchen.',
+          privacy: 'Privatsphäre',
+          backupIcon: 'Backup & Icon',
+          lock: 'Sperren',
+          devBy: 'Entwickelt von:',
+          iconDesc: '512×512 PNG bereit für Homescreen & GitHub.',
+          exportVault: 'Verschlüsseltes Backup exportieren (.json)',
+          importVault: 'Backup importieren (.json)',
+          tabs: { hq: 'Tages-HQ', projects: 'Projekte', radar: 'Radar', finance: 'Finanzen', goals: 'Ziele', prompts: 'Prompts' },
+          add: 'Hinzufügen',
+          copy: 'Kopieren',
+          copied: 'Kopiert!',
+          saved: 'Tresor verschlüsselt gespeichert.',
+          todayFocus: 'Heutige Prioritäten',
+          focusPlaceholder: 'Neue Tagespriorität...',
+          notesTitle: 'Schnelle Ausführungsnotizen',
+          notesPlaceholder: 'Entscheidungen, Blocker oder Ideen festhalten...',
+          colTodo: 'Backlog',
+          colDoing: 'In Arbeit',
+          colDone: 'Erledigt',
+          projPlaceholder: 'Projektname...',
+          radarCity: 'Stadt / Region (z.B. München)',
+          radarSearch: 'In Google Maps öffnen ↗',
+          income: 'Einnahmen',
+          expense: 'Ausgaben',
+          balance: 'Nettosaldo',
+          savingsRate: 'Sparquote',
+          finDesc: 'Beschreibung',
+          finVal: 'Betrag',
+          goalName: 'Neues privates Ziel...',
+          goalTarget: 'Zielwert',
+          goalCurrent: 'Aktuell'
+        }
+      };
+
+      const CURRENCY_MAP = {
+        pt: { code: 'BRL', locale: 'pt-BR' },
+        en: { code: 'USD', locale: 'en-US' },
+        es: { code: 'EUR', locale: 'es-ES' },
+        de: { code: 'EUR', locale: 'de-DE' }
+      };
+
+      const NICHES = [
+        'Clínica Odontológica', 'Estética Avançada', 'Canil / Criador de Raça', 'Arquitetura & Interiores',
+        'Advocacia Especializada', 'Contabilidade Digital', 'Restaurante Gourmet', 'Imobiliária de Alto Padrão',
+        'Clínica Veterinária', 'Academia Boutique', 'Consultório Médico', 'Loja de Móveis Planejados',
+        'Energia Solar', 'Autoescola / Despachante', 'Salão de Beleza Premium', 'Pastelaria / Quiosque'
+      ];
+
+      const GOLD_PROMPTS = [
+        { title: '1. Auditoria de Landing Page (Conversão)', text: 'Atue como especialista sênior em CRO e UI/UX nível Apple. Analise a proposta de valor, hierarquia visual e CTA da minha página [INSERIR URL/TEXTO] e liste 5 ajustes cirúrgicos para elevar conversão.' },
+        { title: '2. Proposta Comercial Irresistível', text: 'Estruture uma proposta comercial executiva para [NICHO DO CLIENTE] com diagnóstico do problema, solução sob medida, cronograma em 3 fases, investimento e garantia de entrega.' },
+        { title: '3. Abordagem Direta via WhatsApp (Sem Spam)', text: 'Escreva 3 variações curtas, elegantes e consultivas de primeira mensagem para abordar um dono de [NICHO] que ainda não tem site profissional ou possui site lento no celular.' },
+        { title: '4. Code Review & Segurança Front-End', text: 'Revise este código HTML/JS buscando falhas de XSS, vazamento de estado, gargalos de performance mobile e acessibilidade. Retorne apenas correções objetivas.' },
+        { title: '5. Quebra de Objeção de Preço', text: 'O cliente disse que meu orçamento de [VALOR] está caro. Crie uma resposta serena, baseada em ROI e posicionamento premium, sem dar desconto gratuito.' },
+        { title: '6. README de Portfólio Nível Sênior', text: 'Crie um README.md profissional em Markdown para o projeto [NOME], destacando problema resolvido, arquitetura técnica, decisões de segurança e impacto de negócio.' },
+        { title: '7. Planejamento de Sprint Semanal', text: 'Tenho [X] horas livres nesta semana para avançar em [PROJETO]. Divida em 5 blocos de trabalho profundo (90 min) com entregável verificável ao final de cada bloco.' },
+        { title: '8. Preparação Técnica para Entrevista QA/Dev', text: 'Simule 5 perguntas técnicas difíceis para uma vaga de [CARGO] unindo qualidade/GxP e desenvolvimento web, e me ajude a estruturar respostas no método STAR.' }
+      ];
+
+      const DEFAULT_DATA = {
+        tasks: [
+          { id: 1, text: 'Publicar NorthStar no GitHub Pages', done: false },
+          { id: 2, text: 'Revisar pipeline de prospecção da semana', done: false }
+        ],
+        notes: '',
+        projects: [
+          { id: 1, title: 'NorthStar Comfort Gold', status: 'done' },
+          { id: 2, title: 'MarginFlow — Precificação Freelance', status: 'doing' },
+          { id: 3, title: 'Landing Page Comercial (Nicho Pet)', status: 'todo' }
+        ],
+        radarCity: 'Pouso Alegre, MG',
+        finances: [
+          { id: 1, desc: 'Projeto Web — Entrada 50%', amount: 2500, type: 'income' },
+          { id: 2, desc: 'Domínio & Hospedagem Anual', amount: 180, type: 'expense' }
+        ],
+        goals: [
+          { id: 1, name: 'Reserva Estratégica', current: 8500, target: 20000 },
+          { id: 2, name: 'Meta Mensal Freelance', current: 2500, target: 6000 }
+        ]
+      };
+
+      let lang = localStorage.getItem(LANG_KEY) || 'pt';
+      if (!I18N[lang]) lang = 'pt';
+      let activeTab = 'hq';
+      let masterPassword = null;
+      let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      let privacyMode = false;
+
+      const $ = (id) => document.getElementById(id);
+      const t = (key) => I18N[lang][key] || key;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      function formatMoney(v) {
+        const cfg = CURRENCY_MAP[lang] || CURRENCY_MAP.pt;
+        try {
+          return new Intl.NumberFormat(cfg.locale, { style: 'currency', currency: cfg.code }).format(Number(v) || 0);
+        } catch (e) {
+          return String(v);
+        }
+      }
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // AES-256-GCM Web Crypto Helpers
+      async function deriveKey(password, salt) {
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      function toB64(buf) {
+        let bin = '';
+        const bytes = new Uint8Array(buf);
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function fromB64(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function encryptVault(dataObj, password) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(password, salt);
+        const plain = new TextEncoder().encode(JSON.stringify(dataObj));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+        return JSON.stringify({ v: 4, salt: toB64(salt), iv: toB64(iv), data: toB64(cipher) });
+      }
+
+      async function decryptVault(payloadStr, password) {
+        const parsed = JSON.parse(payloadStr);
+        const salt = fromB64(parsed.salt);
+        const iv = fromB64(parsed.iv);
+        const cipher = fromB64(parsed.data);
+        const key = await deriveKey(password, salt);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+        return JSON.parse(new TextDecoder().decode(plain));
+      }
+
+      async function saveState() {
+        if (!masterPassword) return;
+        try {
+          if (window.crypto && crypto.subtle) {
+            const encrypted = await encryptVault(state, masterPassword);
+            localStorage.setItem(STORAGE_KEY, encrypted);
+          } else {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ fallback: true, data: state }));
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function renderLangPills() {
+        const langs = ['pt', 'en', 'es', 'de'];
+        const html = langs.map((l) => `<button type="button" class="lang-pill ${l === lang ? 'active' : ''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
+        $('vault-langs').innerHTML = html;
+        $('top-langs').innerHTML = html;
+      }
+
+      function updateStaticI18n() {
+        const hasVault = !!localStorage.getItem(STORAGE_KEY);
+        $('vault-subtitle').textContent = t('vaultSub');
+        $('vault-pass-label').textContent = t('passLabel');
+        $('vault-submit-btn').textContent = hasVault ? t('vaultUnlock') : t('vaultCreate');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (I18N[lang][k]) el.textContent = I18N[lang][k];
+        });
+        renderLangPills();
+        renderNav();
+        if (masterPassword) renderView();
+      }
+
+      const NAV_ITEMS = [
+        { id: 'hq', icon: '⚡' },
+        { id: 'projects', icon: '🗂️' },
+        { id: 'radar', icon: '🧭' },
+        { id: 'finance', icon: '💎' },
+        { id: 'goals', icon: '🎯' },
+        { id: 'prompts', icon: '✨' }
+      ];
+
+      function renderNav() {
+        const tabs = I18N[lang].tabs;
+        $('desktop-nav').innerHTML = NAV_ITEMS.map((item) =>
+          `<button class="nav-item ${activeTab === item.id ? 'active' : ''}" data-tab="${item.id}"><span>${item.icon}</span><span>${tabs[item.id]}</span></button>`
+        ).join('');
+        $('mobile-nav').innerHTML = NAV_ITEMS.map((item) =>
+          `<button class="${activeTab === item.id ? 'active' : ''}" data-tab="${item.id}"><span style="font-size:1.1rem;">${item.icon}</span><span>${tabs[item.id]}</span></button>`
+        ).join('');
+        $('active-page-title').textContent = tabs[activeTab];
+      }
+
+      function renderView() {
+        const root = $('view-container');
+        if (activeTab === 'hq') {
+          const doneCount = state.tasks.filter((x) => x.done).length;
+          const inc = state.finances.filter((f) => f.type === 'income').reduce((a, b) => a + b.amount, 0);
+          const exp = state.finances.filter((f) => f.type === 'expense').reduce((a, b) => a + b.amount, 0);
+          root.innerHTML = `
+            <div class="grid-4">
+              <div class="card card-gold"><div class="kpi-label">${t('todayFocus')}</div><div class="kpi-val mono">${doneCount}/${state.tasks.length}</div></div>
+              <div class="card"><div class="kpi-label">${I18N[lang].tabs.projects}</div><div class="kpi-val mono">${state.projects.length}</div></div>
+              <div class="card"><div class="kpi-label">${t('balance')}</div><div class="kpi-val mono sensitive">${formatMoney(inc - exp)}</div></div>
+              <div class="card"><div class="kpi-label">${I18N[lang].tabs.goals}</div><div class="kpi-val mono">${state.goals.length}</div></div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3 class="card-title">${t('todayFocus')}</h3></div>
+                <form class="inline-form" id="form-add-task">
+                  <input id="input-task" placeholder="${t('focusPlaceholder')}" required />
+                  <button class="btn btn-gold" type="submit">${t('add')}</button>
+                </form>
+                <div id="task-list">
+                  ${state.tasks.map((tk) => `
+                    <div class="item-row ${tk.done ? 'done' : ''}">
+                      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;">
+                        <input type="checkbox" data-toggle-task="${tk.id}" ${tk.done ? 'checked' : ''} style="width:auto;" />
+                        <span>${esc(tk.text)}</span>
+                      </label>
+                      <button class="btn btn-ghost btn-sm" data-del-task="${tk.id}">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3 class="card-title">${t('notesTitle')}</h3></div>
+                <textarea id="hq-notes" rows="9" placeholder="${t('notesPlaceholder')}">${esc(state.notes || '')}</textarea>
+              </div>
+            </div>
+          `;
+        } else if (activeTab === 'projects') {
+          const cols = [
+            { key: 'todo', label: t('colTodo'), next: 'doing' },
+            { key: 'doing', label: t('colDoing'), next: 'done' },
+            { key: 'done', label: t('colDone'), next: 'todo' }
+          ];
+          root.innerHTML = `
+            <div class="card" style="margin-bottom:16px;">
+              <form class="inline-form" id="form-add-proj" style="margin:0;">
+                <input id="input-proj" placeholder="${t('projPlaceholder')}" required />
+                <button class="btn btn-gold" type="submit">${t('add')}</button>
+              </form>
+            </div>
+            <div class="grid-3">
+              ${cols.map((col) => `
+                <div class="card">
+                  <div class="card-head">
+                    <h3 class="card-title">${col.label}</h3>
+                    <span class="tag tag-gold">${state.projects.filter((p) => p.status === col.key).length}</span>
+                  </div>
+                  ${state.projects.filter((p) => p.status === col.key).map((p) => `
+                    <div class="item-row">
+                      <span style="flex:1;font-size:0.88rem;">${esc(p.title)}</span>
+                      <button class="btn btn-ghost btn-sm" data-move-proj="${p.id}" data-next="${col.next}" title="Mover">→</button>
+                      <button class="btn btn-ghost btn-sm" data-del-proj="${p.id}">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (activeTab === 'radar') {
+          root.innerHTML = `
+            <div class="card" style="margin-bottom:16px;">
+              <div class="inline-form" style="margin:0;">
+                <input id="radar-city-input" value="${esc(state.radarCity || '')}" placeholder="${t('radarCity')}" />
+              </div>
+            </div>
+            <div class="grid-4">
+              ${NICHES.map((niche) => `
+                <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                  <div style="font-weight:600;font-size:0.92rem;">${esc(niche)}</div>
+                  <button class="btn btn-ghost btn-sm" data-radar-niche="${esc(niche)}">${t('radarSearch')}</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (activeTab === 'finance') {
+          const inc = state.finances.filter((f) => f.type === 'income').reduce((a, b) => a + b.amount, 0);
+          const exp = state.finances.filter((f) => f.type === 'expense').reduce((a, b) => a + b.amount, 0);
+          const bal = inc - exp;
+          const rate = inc > 0 ? Math.round((bal / inc) * 100) : 0;
+          root.innerHTML = `
+            <div class="grid-4">
+              <div class="card"><div class="kpi-label">${t('income')}</div><div class="kpi-val mono sensitive" style="color:var(--emerald);">${formatMoney(inc)}</div></div>
+              <div class="card"><div class="kpi-label">${t('expense')}</div><div class="kpi-val mono sensitive" style="color:var(--rose);">${formatMoney(exp)}</div></div>
+              <div class="card card-gold"><div class="kpi-label">${t('balance')}</div><div class="kpi-val mono sensitive">${formatMoney(bal)}</div></div>
+              <div class="card"><div class="kpi-label">${t('savingsRate')}</div><div class="kpi-val mono">${rate}%</div></div>
+            </div>
+            <div class="card">
+              <form class="inline-form" id="form-add-fin">
+                <input id="fin-desc" placeholder="${t('finDesc')}" required />
+                <input id="fin-val" type="number" step="0.01" placeholder="${t('finVal')}" style="max-width:160px;" required />
+                <select id="fin-type" style="max-width:150px;">
+                  <option value="income">${t('income')}</option>
+                  <option value="expense">${t('expense')}</option>
+                </select>
+                <button class="btn btn-gold" type="submit">${t('add')}</button>
+              </form>
+              ${state.finances.map((f) => `
+                <div class="item-row">
+                  <span style="flex:1;">${esc(f.desc)}</span>
+                  <span class="tag ${f.type === 'income' ? 'tag-green' : 'tag-rose'} mono sensitive">${f.type === 'income' ? '+' : '-'} ${formatMoney(f.amount)}</span>
+                  <button class="btn btn-ghost btn-sm" data-del-fin="${f.id}">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (activeTab === 'goals') {
+          root.innerHTML = `
+            <div class="card" style="margin-bottom:16px;">
+              <form class="inline-form" id="form-add-goal" style="margin:0;">
+                <input id="goal-name" placeholder="${t('goalName')}" required />
+                <input id="goal-current" type="number" step="0.01" placeholder="${t('goalCurrent')}" style="max-width:140px;" required />
+                <input id="goal-target" type="number" step="0.01" placeholder="${t('goalTarget')}" style="max-width:140px;" required />
+                <button class="btn btn-gold" type="submit">${t('add')}</button>
+              </form>
+            </div>
+            <div class="grid-2">
+              ${state.goals.map((g) => {
+                const pct = Math.min(100, Math.round(((g.current || 0) / Math.max(1, g.target || 1)) * 100));
+                return `
+                  <div class="card card-gold">
+                    <div class="card-head">
+                      <h3 class="card-title">${esc(g.name)}</h3>
+                      <button class="btn btn-ghost btn-sm" data-del-goal="${g.id}">✕</button>
+                    </div>
+                    <div class="mono sensitive" style="font-size:0.9rem;color:var(--gold-soft);">${formatMoney(g.current)} / ${formatMoney(g.target)} (${pct}%)</div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else if (activeTab === 'prompts') {
+          root.innerHTML = `
+            <div class="grid-2">
+              ${GOLD_PROMPTS.map((p, idx) => `
+                <div class="card">
+                  <div class="card-head">
+                    <h3 class="card-title">${esc(p.title)}</h3>
+                    <button class="btn btn-gold btn-sm" data-copy-prompt="${idx}">${t('copy')}</button>
+                  </div>
+                  <div class="prompt-body">${esc(p.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      function generateIconPNG() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#131C2E';
+        ctx.fillRect(0, 0, 512, 512);
+        const gGold = ctx.createLinearGradient(0, 0, 512, 512);
+        gGold.addColorStop(0, '#F3DC92');
+        gGold.addColorStop(0.5, '#D4AF37');
+        gGold.addColorStop(1, '#9A731A');
+        ctx.fillStyle = gGold;
+        ctx.fillRect(102, 102, 68, 308);
+        ctx.fillRect(342, 102, 68, 308);
+        const gBlue = ctx.createLinearGradient(102, 102, 410, 410);
+        gBlue.addColorStop(0, '#60A5FA');
+        gBlue.addColorStop(1, '#1E3A8A');
+        ctx.fillStyle = gBlue;
+        ctx.beginPath();
+        ctx.moveTo(102, 102); ctx.lineTo(174, 102); ctx.lineTo(410, 410); ctx.lineTo(338, 410);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = gGold;
+        ctx.beginPath();
+        ctx.moveTo(128, 114); ctx.lineTo(154, 114); ctx.lineTo(384, 398); ctx.lineTo(358, 398);
+        ctx.closePath();
+        ctx.fill();
+        return canvas.toDataURL('image/png');
+      }
+
+      // Event Listeners
+      $('vault-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = $('vault-pass').value.trim();
+        if (pass.length < 4) return;
+        $('vault-error').textContent = '';
+        const existing = localStorage.getItem(STORAGE_KEY);
+        try {
+          if (!existing) {
+            masterPassword = pass;
+            await saveState();
+          } else {
+            const parsed = JSON.parse(existing);
+            if (parsed.fallback) {
+              state = parsed.data;
+            } else {
+              state = await decryptVault(existing, pass);
+            }
+            masterPassword = pass;
+          }
+          $('vault-pass').value = '';
+          $('vault-screen').classList.add('hidden');
+          $('app-shell').classList.remove('hidden');
+          renderNav();
+          renderView();
+        } catch (err) {
+          $('vault-error').textContent = t('wrongPass');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const langBtn = e.target.closest('[data-lang]');
+        if (langBtn) {
+          lang = langBtn.getAttribute('data-lang');
+          localStorage.setItem(LANG_KEY, lang);
+          updateStaticI18n();
+          return;
+        }
+        const tabBtn = e.target.closest('[data-tab]');
+        if (tabBtn) {
+          activeTab = tabBtn.getAttribute('data-tab');
+          renderNav();
+          renderView();
+          return;
+        }
+        const delTask = e.target.closest('[data-del-task]');
+        if (delTask) {
+          const id = Number(delTask.getAttribute('data-del-task'));
+          state.tasks = state.tasks.filter((x) => x.id !== id);
+          saveState(); renderView(); return;
+        }
+        const moveProj = e.target.closest('[data-move-proj]');
+        if (moveProj) {
+          const id = Number(moveProj.getAttribute('data-move-proj'));
+          const next = moveProj.getAttribute('data-next');
+          const p = state.projects.find((x) => x.id === id);
+          if (p) p.status = next;
+          saveState(); renderView(); return;
+        }
+        const delProj = e.target.closest('[data-del-proj]');
+        if (delProj) {
+          const id = Number(delProj.getAttribute('data-del-proj'));
+          state.projects = state.projects.filter((x) => x.id !== id);
+          saveState(); renderView(); return;
+        }
+        const radarBtn = e.target.closest('[data-radar-niche]');
+        if (radarBtn) {
+          const niche = radarBtn.getAttribute('data-radar-niche');
+          const city = state.radarCity || '';
+          const q = encodeURIComponent(`${niche} ${city}`.trim());
+          window.open(`https://www.google.com/maps/search/${q}`, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        const delFin = e.target.closest('[data-del-fin]');
+        if (delFin) {
+          const id = Number(delFin.getAttribute('data-del-fin'));
+          state.finances = state.finances.filter((x) => x.id !== id);
+          saveState(); renderView(); return;
+        }
+        const delGoal = e.target.closest('[data-del-goal]');
+        if (delGoal) {
+          const id = Number(delGoal.getAttribute('data-del-goal'));
+          state.goals = state.goals.filter((x) => x.id !== id);
+          saveState(); renderView(); return;
+        }
+        const copyBtn = e.target.closest('[data-copy-prompt]');
+        if (copyBtn) {
+          const p = GOLD_PROMPTS[Number(copyBtn.getAttribute('data-copy-prompt'))];
+          if (p && navigator.clipboard) {
+            navigator.clipboard.writeText(p.text).then(() => toast(t('copied')));
+          }
+          return;
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.matches('[data-toggle-task]')) {
+          const id = Number(e.target.getAttribute('data-toggle-task'));
+          const tk = state.tasks.find((x) => x.id === id);
+          if (tk) tk.done = e.target.checked;
+          saveState(); renderView();
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'hq-notes') {
+          state.notes = e.target.value;
+          saveState();
+        } else if (e.target.id === 'radar-city-input') {
+          state.radarCity = e.target.value;
+          saveState();
+        }
+      });
+
+      document.addEventListener('submit', (e) => {
+        if (e.target.id === 'form-add-task') {
+          e.preventDefault();
+          const val = $('input-task').value.trim();
+          if (!val) return;
+          state.tasks.unshift({ id: Date.now(), text: val, done: false });
+          saveState(); renderView();
+        } else if (e.target.id === 'form-add-proj') {
+          e.preventDefault();
+          const val = $('input-proj').value.trim();
+          if (!val) return;
+          state.projects.unshift({ id: Date.now(), title: val, status: 'todo' });
+          saveState(); renderView();
+        } else if (e.target.id === 'form-add-fin') {
+          e.preventDefault();
+          const desc = $('fin-desc').value.trim();
+          const amount = parseFloat($('fin-val').value);
+          const type = $('fin-type').value;
+          if (!desc || isNaN(amount)) return;
+          state.finances.unshift({ id: Date.now(), desc, amount, type });
+          saveState(); renderView();
+        } else if (e.target.id === 'form-add-goal') {
+          e.preventDefault();
+          const name = $('goal-name').value.trim();
+          const current = parseFloat($('goal-current').value) || 0;
+          const target = parseFloat($('goal-target').value) || 1;
+          if (!name) return;
+          state.goals.unshift({ id: Date.now(), name, current, target });
+          saveState(); renderView();
+        }
+      });
+
+      function togglePrivacy() {
+        privacyMode = !privacyMode;
+        document.body.classList.toggle('privacy-blur', privacyMode);
+      }
+      function lockVault() {
+        masterPassword = null;
+        $('app-shell').classList.add('hidden');
+        $('vault-screen').classList.remove('hidden');
+        updateStaticI18n();
+      }
+      function openBackup() { $('backup-modal').classList.remove('hidden'); }
+      function closeBackup() { $('backup-modal').classList.add('hidden'); }
+
+      $('btn-privacy-side').addEventListener('click', togglePrivacy);
+      $('btn-privacy-top').addEventListener('click', togglePrivacy);
+      $('btn-lock-side').addEventListener('click', lockVault);
+      $('btn-lock-top').addEventListener('click', lockVault);
+      $('btn-backup-side').addEventListener('click', openBackup);
+      $('btn-backup-top').addEventListener('click', openBackup);
+      $('close-backup-modal').addEventListener('click', closeBackup);
+
+      $('btn-download-icon').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = generateIconPNG();
+        a.download = 'northstar-icon-512.png';
+        a.click();
+      });
+
+      $('btn-export-vault').addEventListener('click', () => {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const blob = new Blob([raw], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `northstar-vault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast(t('saved'));
+      });
+
+      $('input-import-vault').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            JSON.parse(reader.result);
+            localStorage.setItem(STORAGE_KEY, reader.result);
+            closeBackup();
+            lockVault();
+            toast('Backup importado! Digite sua senha mestra.');
+          } catch (err) {
+            toast('Arquivo inválido.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Service Worker Registration for PWA Offline Support
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      updateStaticI18n();
+    })();
+  </script>
+</body>
+</html>
