@@ -88,13 +88,6 @@ northstar/
     └── icon-512.png
 ```
 
-## Como Executar Localmente
-
-> **Importante:** execute sempre via servidor local (`http://localhost`) ou `HTTPS`. Abrir diretamente via `file://` pode restringir a Web Crypto API e o Service Worker.
-
-* **VS Code (Live Server):** abra a pasta `northstar`, clique com o botão direito em `index.html` e selecione **Open with Live Server**.
-* **Node.js:** rode `npx serve .` na pasta do projeto.
-* **Python:** rode `python -m http.server 8000` e acesse `http://localhost:8000`.
 
 ## Instalar como App (PWA)
 
